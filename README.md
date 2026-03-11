@@ -1,3 +1,4 @@
+ok
 # TechStore - Premium E-Commerce Application
 
 A modern, full-stack e-commerce application built with Spring Boot (Java 17) and vanilla JavaScript featuring a beautiful gradient UI design.
