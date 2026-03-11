@@ -2,14 +2,16 @@ package com.ecommerce.service;
 
 import com.ecommerce.model.Product;
 import com.ecommerce.repository.ProductRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
     
     public List<Product> getAllProducts() {
         return productRepository.findAll();

@@ -4,16 +4,19 @@ import com.ecommerce.dto.CartRequest;
 import com.ecommerce.model.CartItem;
 import com.ecommerce.model.Product;
 import com.ecommerce.repository.CartItemRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductService productService;
+    
+    public CartService(CartItemRepository cartItemRepository, ProductService productService) {
+        this.cartItemRepository = cartItemRepository;
+        this.productService = productService;
+    }
     
     public List<CartItem> getCartItems(String userId) {
         return cartItemRepository.findByUserId(userId);

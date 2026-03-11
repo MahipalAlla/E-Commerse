@@ -3,16 +3,18 @@ package com.ecommerce.controller;
 import com.ecommerce.dto.OrderRequest;
 import com.ecommerce.model.Order;
 import com.ecommerce.service.OrderService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
-@RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class OrderController {
     private final OrderService orderService;
+    
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
     
     @PostMapping
     public Order createOrder(@RequestBody OrderRequest request) {

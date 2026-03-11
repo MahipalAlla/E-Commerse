@@ -3,7 +3,6 @@ package com.ecommerce.service;
 import com.ecommerce.dto.OrderRequest;
 import com.ecommerce.model.*;
 import com.ecommerce.repository.OrderRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -11,10 +10,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class OrderService {
     private final OrderRepository orderRepository;
     private final CartService cartService;
+    
+    public OrderService(OrderRepository orderRepository, CartService cartService) {
+        this.orderRepository = orderRepository;
+        this.cartService = cartService;
+    }
     
     @Transactional
     public Order createOrder(OrderRequest request) {

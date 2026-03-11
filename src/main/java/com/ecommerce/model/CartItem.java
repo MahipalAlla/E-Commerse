@@ -1,14 +1,8 @@
 package com.ecommerce.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Entity
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,4 +14,25 @@ public class CartItem {
     
     private Integer quantity;
     private String userId;
+    
+    public CartItem() {}
+    
+    public CartItem(Long id, Product product, Integer quantity, String userId) {
+        this.id = id;
+        this.product = product;
+        this.quantity = quantity;
+        this.userId = userId;
+    }
+    
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
+    
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }
