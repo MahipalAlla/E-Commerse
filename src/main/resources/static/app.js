@@ -4,6 +4,7 @@ const USER_ID = 'user123';
 let products = [];
 let cart = [];
 let allProducts = [];
+let orderCalculation = null;
 
 async function loadProducts() {
     try {
@@ -70,8 +71,20 @@ async function loadCart() {
         const response = await fetch(`${API_URL}/cart/${USER_ID}`);
         cart = await response.json();
         updateCartCount();
+        await calculateOrder();
     } catch (error) {
         console.error('Error loading cart:', error);
+    }
+}
+
+async function calculateOrder() {
+    if (cart.length === 0) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/checkout/calculate/${USER_ID}`);
+        orderCalculation = await response.json();
+    } catch (error) {
+        console.error('Error calculating order:', error);
     }
 }
 
@@ -82,6 +95,7 @@ function updateCartCount() {
 function showCart() {
     document.getElementById('products-section').style.display = 'none';
     document.getElementById('orders-section').style.display = 'none';
+    document.getElementById('checkout-section').style.display = 'none';
     document.getElementById('cart-section').style.display = 'block';
     displayCart();
 }
@@ -91,7 +105,11 @@ function displayCart() {
     
     if (cart.length === 0) {
         cartItems.innerHTML = '<div class="empty-state"><h3>🛒 Your cart is empty</h3><p>Start shopping to add items to your cart</p></div>';
-        document.getElementById('total-amount').textContent = '0.00';
+        document.getElementById('subtotal-amount').textContent = '$0.00';
+        document.getElementById('tax-amount').textContent = '$0.00';
+        document.getElementById('shipping-amount').textContent = '$0.00';
+        document.getElementById('discount-amount').textContent = '-$0.00';
+        document.getElementById('total-amount').textContent = '$0.00';
         return;
     }
     
@@ -106,8 +124,13 @@ function displayCart() {
         </div>
     `).join('');
     
-    const total = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-    document.getElementById('total-amount').textContent = total.toFixed(2);
+    if (orderCalculation) {
+        document.getElementById('subtotal-amount').textContent = `$${orderCalculation.subtotal.toFixed(2)}`;
+        document.getElementById('tax-amount').textContent = `$${orderCalculation.tax.toFixed(2)}`;
+        document.getElementById('shipping-amount').textContent = orderCalculation.shipping === 0 ? 'FREE' : `$${orderCalculation.shipping.toFixed(2)}`;
+        document.getElementById('discount-amount').textContent = `-$${orderCalculation.discount.toFixed(2)}`;
+        document.getElementById('total-amount').textContent = `$${orderCalculation.total.toFixed(2)}`;
+    }
 }
 
 async function removeFromCart(itemId) {
@@ -122,32 +145,122 @@ async function removeFromCart(itemId) {
     }
 }
 
-async function checkout() {
+function showCheckout() {
     if (cart.length === 0) {
         showNotification('❌ Cart is empty!', 'error');
         return;
     }
     
+    document.getElementById('products-section').style.display = 'none';
+    document.getElementById('cart-section').style.display = 'none';
+    document.getElementById('orders-section').style.display = 'none';
+    document.getElementById('checkout-section').style.display = 'block';
+    
+    displayCheckoutSummary();
+    formatCardInputs();
+}
+
+function displayCheckoutSummary() {
+    const checkoutItems = document.getElementById('checkout-items');
+    checkoutItems.innerHTML = cart.map(item => `
+        <div class="checkout-item">
+            <span>${item.product.name} × ${item.quantity}</span>
+            <span>$${(item.product.price * item.quantity).toFixed(2)}</span>
+        </div>
+    `).join('');
+    
+    if (orderCalculation) {
+        document.getElementById('checkout-subtotal').textContent = `$${orderCalculation.subtotal.toFixed(2)}`;
+        document.getElementById('checkout-tax').textContent = `$${orderCalculation.tax.toFixed(2)}`;
+        document.getElementById('checkout-shipping').textContent = orderCalculation.shipping === 0 ? 'FREE' : `$${orderCalculation.shipping.toFixed(2)}`;
+        document.getElementById('checkout-discount').textContent = `-$${orderCalculation.discount.toFixed(2)}`;
+        document.getElementById('checkout-total').textContent = `$${orderCalculation.total.toFixed(2)}`;
+    }
+}
+
+function formatCardInputs() {
+    const cardNumber = document.getElementById('card-number');
+    const cardExpiry = document.getElementById('card-expiry');
+    
+    cardNumber.addEventListener('input', (e) => {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+    
+    cardExpiry.addEventListener('input', (e) => {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4);
+        }
+        e.target.value = value;
+    });
+}
+
+async function placeOrder() {
+    // Validate form
+    const name = document.getElementById('user-name').value;
+    const email = document.getElementById('user-email').value;
+    const phone = document.getElementById('user-phone').value;
+    const address = document.getElementById('user-address').value;
+    const city = document.getElementById('user-city').value;
+    const state = document.getElementById('user-state').value;
+    const zip = document.getElementById('user-zip').value;
+    const country = document.getElementById('user-country').value;
+    
+    const cardNumber = document.getElementById('card-number').value;
+    const cardName = document.getElementById('card-name').value;
+    const cardExpiry = document.getElementById('card-expiry').value;
+    const cardCvv = document.getElementById('card-cvv').value;
+    const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+    
+    if (!name || !email || !phone || !address || !city || !state || !zip || !country) {
+        showNotification('❌ Please fill in all shipping details', 'error');
+        return;
+    }
+    
+    if (!cardNumber || !cardName || !cardExpiry || !cardCvv) {
+        showNotification('❌ Please fill in all payment details', 'error');
+        return;
+    }
+    
     try {
-        await fetch(`${API_URL}/orders`, {
+        const response = await fetch(`${API_URL}/checkout/process`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: USER_ID })
+            body: JSON.stringify({
+                userId: USER_ID,
+                userDetails: { name, email, phone, address, city, state, zipCode: zip, country },
+                paymentDetails: { paymentMethod, cardNumber, cardName, expiryDate: cardExpiry, cvv: cardCvv }
+            })
         });
         
-        showNotification('✓ Order placed successfully!');
-        await loadCart();
-        await loadProducts();
-        showProducts();
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('transaction-id').textContent = result.transactionId;
+            document.getElementById('order-id').textContent = result.orderId;
+            document.getElementById('order-amount').textContent = `$${result.amount.toFixed(2)}`;
+            document.getElementById('success-modal').style.display = 'flex';
+            
+            await loadCart();
+            await loadProducts();
+        }
     } catch (error) {
         console.error('Error placing order:', error);
         showNotification('❌ Failed to place order', 'error');
     }
 }
 
+function closeModal() {
+    document.getElementById('success-modal').style.display = 'none';
+    showOrders();
+}
+
 async function showOrders() {
     document.getElementById('products-section').style.display = 'none';
     document.getElementById('cart-section').style.display = 'none';
+    document.getElementById('checkout-section').style.display = 'none';
     document.getElementById('orders-section').style.display = 'block';
     
     try {
@@ -198,6 +311,7 @@ function displayOrders(orders) {
 function showProducts() {
     document.getElementById('cart-section').style.display = 'none';
     document.getElementById('orders-section').style.display = 'none';
+    document.getElementById('checkout-section').style.display = 'none';
     document.getElementById('products-section').style.display = 'block';
 }
 

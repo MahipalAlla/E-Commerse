@@ -13,10 +13,12 @@ import java.util.stream.Collectors;
 public class OrderService {
     private final OrderRepository orderRepository;
     private final CartService cartService;
+    private final CalculationService calculationService;
     
-    public OrderService(OrderRepository orderRepository, CartService cartService) {
+    public OrderService(OrderRepository orderRepository, CartService cartService, CalculationService calculationService) {
         this.orderRepository = orderRepository;
         this.cartService = cartService;
+        this.calculationService = calculationService;
     }
     
     @Transactional
@@ -44,6 +46,33 @@ public class OrderService {
         
         Order savedOrder = orderRepository.save(order);
         cartService.clearCart(request.userId());
+        
+        return savedOrder;
+    }
+    
+    @Transactional
+    public Order createOrderWithCalculation(String userId) {
+        List<CartItem> cartItems = cartService.getCartItems(userId);
+        
+        if (cartItems.isEmpty()) {
+            throw new RuntimeException("Cart is empty");
+        }
+        
+        var calculation = calculationService.calculateOrder(cartItems);
+        
+        List<OrderItem> orderItems = cartItems.stream()
+            .map(ci -> new OrderItem(null, ci.getProduct(), ci.getQuantity(), ci.getProduct().getPrice()))
+            .collect(Collectors.toList());
+        
+        Order order = new Order();
+        order.setUserId(userId);
+        order.setItems(orderItems);
+        order.setTotalAmount(calculation.total());
+        order.setOrderDate(LocalDateTime.now());
+        order.setStatus(OrderStatus.CONFIRMED);
+        
+        Order savedOrder = orderRepository.save(order);
+        cartService.clearCart(userId);
         
         return savedOrder;
     }
