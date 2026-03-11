@@ -109,7 +109,19 @@ public class DataInitializer implements CommandLineRunner {
             new Product(null, "Logitech MX Master 3S", "Wireless Performance Mouse", 99.99, 40),
             new Product(null, "Logitech MX Keys", "Wireless Keyboard, Backlit", 119.99, 35),
             new Product(null, "Apple Magic Keyboard", "with Touch ID, Space Gray", 149.99, 30),
-            new Product(null, "Apple Magic Trackpad", "Multi-Touch Surface, Black", 149.99, 25)
+            new Product(null, "Apple Magic Trackpad", "Multi-Touch Surface, Black", 149.99, 25),
+            
+            // Fashion - T-Shirts & Apparel
+            new Product(null, "Nike Dri-FIT T-Shirt", "Men's Athletic Shirt, Black, Size M-XL", 29.99, 100),
+            new Product(null, "Adidas Originals Tee", "Classic 3-Stripes T-Shirt, White", 34.99, 85),
+            new Product(null, "Under Armour Tech Tee", "Performance T-Shirt, Navy Blue", 27.99, 90),
+            new Product(null, "Champion Classic Tee", "Cotton Crew Neck, Gray", 24.99, 120),
+            new Product(null, "Puma Essential Tee", "Logo T-Shirt, Red", 22.99, 95),
+            new Product(null, "Levi's Graphic Tee", "Vintage Logo T-Shirt, Black", 32.99, 75),
+            new Product(null, "Tommy Hilfiger Polo", "Classic Fit Polo Shirt, Navy", 49.99, 60),
+            new Product(null, "Ralph Lauren Polo", "Custom Slim Fit, White", 89.99, 45),
+            new Product(null, "H&M Basic Tee Pack", "3-Pack Cotton T-Shirts, Assorted", 19.99, 150),
+            new Product(null, "Uniqlo Supima Tee", "Premium Cotton T-Shirt, Multiple Colors", 14.99, 200)
         ));
     }
 }
