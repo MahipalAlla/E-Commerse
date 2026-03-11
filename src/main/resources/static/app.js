@@ -5,6 +5,129 @@ let products = [];
 let cart = [];
 let allProducts = [];
 let orderCalculation = null;
+let currentSlideIndex = 0;
+
+// Hero Slider Functions
+function initSlider() {
+    showSlide(currentSlideIndex);
+    setInterval(() => {
+        changeSlide(1);
+    }, 5000); // Auto-advance every 5 seconds
+}
+
+function changeSlide(direction) {
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    
+    slides[currentSlideIndex].classList.remove('active');
+    dots[currentSlideIndex].classList.remove('active');
+    
+    currentSlideIndex = (currentSlideIndex + direction + slides.length) % slides.length;
+    
+    slides[currentSlideIndex].classList.add('active');
+    dots[currentSlideIndex].classList.add('active');
+}
+
+function currentSlide(index) {
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    
+    slides[currentSlideIndex].classList.remove('active');
+    dots[currentSlideIndex].classList.remove('active');
+    
+    currentSlideIndex = index;
+    
+    slides[currentSlideIndex].classList.add('active');
+    dots[currentSlideIndex].classList.add('active');
+}
+
+function showSlide(index) {
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    
+    slides.forEach(slide => slide.classList.remove('active'));
+    dots.forEach(dot => dot.classList.remove('active'));
+    
+    slides[index].classList.add('active');
+    dots[index].classList.add('active');
+}
+
+
+// Location data
+const locationData = {
+    "United States": {
+        states: ["California", "Texas", "Florida", "New York", "Illinois", "Pennsylvania", "Ohio", "Georgia", "North Carolina", "Michigan"],
+        cities: {
+            "California": ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento"],
+            "Texas": ["Houston", "Dallas", "Austin", "San Antonio", "Fort Worth"],
+            "Florida": ["Miami", "Orlando", "Tampa", "Jacksonville", "Fort Lauderdale"],
+            "New York": ["New York City", "Buffalo", "Rochester", "Albany", "Syracuse"],
+            "Illinois": ["Chicago", "Aurora", "Naperville", "Joliet", "Rockford"]
+        }
+    },
+    "Canada": {
+        states: ["Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba"],
+        cities: {
+            "Ontario": ["Toronto", "Ottawa", "Mississauga", "Hamilton", "London"],
+            "Quebec": ["Montreal", "Quebec City", "Laval", "Gatineau", "Longueuil"],
+            "British Columbia": ["Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond"]
+        }
+    },
+    "United Kingdom": {
+        states: ["England", "Scotland", "Wales", "Northern Ireland"],
+        cities: {
+            "England": ["London", "Manchester", "Birmingham", "Liverpool", "Leeds"],
+            "Scotland": ["Edinburgh", "Glasgow", "Aberdeen", "Dundee", "Inverness"],
+            "Wales": ["Cardiff", "Swansea", "Newport", "Wrexham", "Barry"]
+        }
+    },
+    "India": {
+        states: ["Maharashtra", "Karnataka", "Tamil Nadu", "Delhi", "Gujarat", "Telangana", "West Bengal"],
+        cities: {
+            "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Thane", "Nashik"],
+            "Karnataka": ["Bangalore", "Mysore", "Mangalore", "Hubli", "Belgaum"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
+            "Delhi": ["New Delhi", "Delhi Cantonment", "Dwarka", "Rohini", "Karol Bagh"]
+        }
+    }
+};
+
+function setupLocationDropdowns() {
+    const countrySelect = document.getElementById('user-country');
+    const stateSelect = document.getElementById('user-state');
+    const citySelect = document.getElementById('user-city');
+    
+    countrySelect.addEventListener('change', function() {
+        const country = this.value;
+        stateSelect.innerHTML = '<option value="">Select State/Province *</option>';
+        citySelect.innerHTML = '<option value="">Select City *</option>';
+        
+        if (country && locationData[country]) {
+            locationData[country].states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                stateSelect.appendChild(option);
+            });
+        }
+    });
+    
+    stateSelect.addEventListener('change', function() {
+        const country = countrySelect.value;
+        const state = this.value;
+        citySelect.innerHTML = '<option value="">Select City *</option>';
+        
+        if (country && state && locationData[country] && locationData[country].cities[state]) {
+            locationData[country].cities[state].forEach(city => {
+                const option = document.createElement('option');
+                option.value = city;
+                option.textContent = city;
+                citySelect.appendChild(option);
+            });
+        }
+    });
+}
+
 
 async function loadProducts() {
     try {
@@ -158,6 +281,7 @@ function showCheckout() {
     
     displayCheckoutSummary();
     formatCardInputs();
+    setupLocationDropdowns();
 }
 
 function displayCheckoutSummary() {
@@ -203,10 +327,10 @@ async function placeOrder() {
     const email = document.getElementById('user-email').value;
     const phone = document.getElementById('user-phone').value;
     const address = document.getElementById('user-address').value;
-    const city = document.getElementById('user-city').value;
-    const state = document.getElementById('user-state').value;
-    const zip = document.getElementById('user-zip').value;
     const country = document.getElementById('user-country').value;
+    const state = document.getElementById('user-state').value;
+    const city = document.getElementById('user-city').value;
+    const zip = document.getElementById('user-zip').value;
     
     const cardNumber = document.getElementById('card-number').value;
     const cardName = document.getElementById('card-name').value;
@@ -214,7 +338,7 @@ async function placeOrder() {
     const cardCvv = document.getElementById('card-cvv').value;
     const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
     
-    if (!name || !email || !phone || !address || !city || !state || !zip || !country) {
+    if (!name || !email || !phone || !address || !country || !state || !city || !zip) {
         showNotification('❌ Please fill in all shipping details', 'error');
         return;
     }
@@ -355,5 +479,6 @@ style.textContent = `
 document.head.appendChild(style);
 
 // Initialize
+initSlider();
 loadProducts();
 loadCart();

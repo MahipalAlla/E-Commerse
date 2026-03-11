@@ -18,6 +18,48 @@
     </header>
     
     <main>
+        <!-- Hero Slider Section -->
+        <section class="hero-slider">
+            <div class="slider-container">
+                <div class="slide active">
+                    <div class="slide-content">
+                        <h2>🎉 Summer Sale</h2>
+                        <p>Up to 50% off on selected items</p>
+                        <button class="slide-btn" onclick="showProducts()">Shop Now</button>
+                    </div>
+                </div>
+                <div class="slide">
+                    <div class="slide-content">
+                        <h2>📱 Latest Tech</h2>
+                        <p>Discover the newest gadgets and electronics</p>
+                        <button class="slide-btn" onclick="showProducts()">Explore</button>
+                    </div>
+                </div>
+                <div class="slide">
+                    <div class="slide-content">
+                        <h2>🚚 Free Shipping</h2>
+                        <p>On orders over $100 - Limited time offer</p>
+                        <button class="slide-btn" onclick="showProducts()">Start Shopping</button>
+                    </div>
+                </div>
+                <div class="slide">
+                    <div class="slide-content">
+                        <h2>🎮 Gaming Zone</h2>
+                        <p>Premium gaming gear at unbeatable prices</p>
+                        <button class="slide-btn" onclick="showProducts()">View Collection</button>
+                    </div>
+                </div>
+            </div>
+            <button class="slider-nav prev" onclick="changeSlide(-1)">❮</button>
+            <button class="slider-nav next" onclick="changeSlide(1)">❯</button>
+            <div class="slider-dots">
+                <span class="dot active" onclick="currentSlide(0)"></span>
+                <span class="dot" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+            </div>
+        </section>
+        
         <!-- Products Section -->
         <section id="products-section">
             <div class="section-header">
@@ -83,10 +125,30 @@
                             <input type="email" id="user-email" placeholder="Email Address *" required>
                             <input type="tel" id="user-phone" placeholder="Phone Number *" required>
                             <input type="text" id="user-address" placeholder="Street Address *" required class="full-width">
-                            <input type="text" id="user-city" placeholder="City *" required>
-                            <input type="text" id="user-state" placeholder="State *" required>
-                            <input type="text" id="user-zip" placeholder="ZIP Code *" required>
-                            <input type="text" id="user-country" placeholder="Country *" required>
+                            
+                            <select id="user-country" required>
+                                <option value="">Select Country *</option>
+                                <option value="United States">🇺🇸 United States</option>
+                                <option value="Canada">🇨🇦 Canada</option>
+                                <option value="United Kingdom">🇬🇧 United Kingdom</option>
+                                <option value="Australia">🇦🇺 Australia</option>
+                                <option value="Germany">🇩🇪 Germany</option>
+                                <option value="France">🇫🇷 France</option>
+                                <option value="India">🇮🇳 India</option>
+                                <option value="Japan">🇯🇵 Japan</option>
+                                <option value="China">🇨🇳 China</option>
+                                <option value="Brazil">🇧🇷 Brazil</option>
+                            </select>
+                            
+                            <select id="user-state" required>
+                                <option value="">Select State/Province *</option>
+                            </select>
+                            
+                            <select id="user-city" required>
+                                <option value="">Select City *</option>
+                            </select>
+                            
+                            <input type="text" id="user-zip" placeholder="ZIP / Postal Code *" required>
                         </div>
                     </div>
                     
